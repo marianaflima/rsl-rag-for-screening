@@ -1,6 +1,3 @@
-from langchain_core.output_parsers import StrOutputParser
-from langchain_core.prompts import ChatPromptTemplate
-from langchain_core.runnables import RunnablePassthrough
 import numpy as np
 import os
 import uuid
@@ -9,35 +6,37 @@ from dotenv import load_dotenv
 from langchain_core.documents import Document
 from langchain_neo4j import Neo4jGraph
 from langchain_ollama import OllamaEmbeddings
-from langchain_openai import ChatOpenAI
 from langchain_qdrant import QdrantVectorStore
 from qdrant_client import QdrantClient
 from qdrant_client.http.models import VectorParams, Distance, PointStruct
 
-from utils import format_docs
+from src.config import load_config
+from src.utils import assembly_rag_chain
 
 load_dotenv()
+
+cfg = load_config()
 
 NEO4J_URI = os.environ["NEO4J_URI"]
 NEO4J_USERNAME = os.environ["NEO4J_USERNAME"]
 NEO4J_PASSWORD = os.environ["NEO4J_PASSWORD"]
 QDRANT_URI = os.environ["QDRANT_URI"]
-NON_WEIGHTED_KG_COLLECTION_NAME = "kg-vector-rag-rsl"
-WEIGHTED_KG_COLLECTION_NAME = "weighted-kg-vector-rag-rsl"
+NON_WEIGHTED_KG_COLLECTION_NAME = cfg["qdrant_vector_store_collections"]["kg_non_weighted"]
+WEIGHTED_KG_COLLECTION_NAME = cfg["qdrant_vector_store_collections"]["kg_weighted"]
 DEEPSEEK_API_KEY = os.environ["DEEPSEEK_API_KEY"]
-VECTOR_SIZE = 768
+VECTOR_SIZE = cfg["models"]["embedding"]["dimensions"]
+EMBEDDINGS_MODEL = cfg["models"]["embedding"]["name"]
 
 embedding_model = OllamaEmbeddings(
-    model="nomic-embed-text:v1.5",
+    model=EMBEDDINGS_MODEL,
     base_url="http://localhost:7869",
     dimensions=VECTOR_SIZE,
 )
 
 neo4j = Neo4jGraph(url=NEO4J_URI, username=NEO4J_USERNAME, password=NEO4J_PASSWORD)
 
-weights = {"doi": 0.1, "paper": 0.3, "abstract": 0.4, "provider": 0.1, "type": 0.1}
+weights = dict(cfg["weights_for_weighted_kg"])
 client = QdrantClient(url=QDRANT_URI)
-
 
 def generate_nodes():
     query = "MATCH (n:Paper) RETURN apoc.map.removeKey(properties(n),'embedding') as properties"
@@ -48,12 +47,12 @@ def generate_nodes():
 
     for r in results:
         properties = r.get("properties")
-        info = properties.get("info")
-        abstract = info.split("Abstract: ")[1]
+
         node = {
+            "key": properties.get("key"),
             "doi": properties.get("doi"),
             "paper": properties.get("paper"),
-            "abstract": abstract,
+            "abstract": properties.get("abstract"),
             "provider": properties.get("provider"),
             "type": properties.get("type"),
         }
@@ -66,10 +65,10 @@ def create_non_weighted_node_vector_store(nodes):
     single_text_nodes = [
         Document(
             page_content=(
+                f"Key: {n.get('key')} |"
                 f"DOI: {n.get('doi')} |"
                 f"Title: {n.get('paper')} |"
                 f"Abstract: {n.get('abstract')} |"
-                f"Provider: {n.get('provider')} |"
                 f"Type: {n.get('type')}"
             ),
             metadata=n,
@@ -77,14 +76,17 @@ def create_non_weighted_node_vector_store(nodes):
         for n in nodes
     ]
 
-    if not client.collection_exists(NON_WEIGHTED_KG_COLLECTION_NAME):
-        client.create_collection(
-            collection_name=NON_WEIGHTED_KG_COLLECTION_NAME,
-            vectors_config=VectorParams(size=VECTOR_SIZE, distance=Distance.COSINE),
-        )
-        print(
-            f"Collection '{NON_WEIGHTED_KG_COLLECTION_NAME}' criada com sucesso (Dimensão: {VECTOR_SIZE}, Métrica: Cosine)."
-        )
+    if client.collection_exists(NON_WEIGHTED_KG_COLLECTION_NAME):
+        client.delete_collection(collection_name=NON_WEIGHTED_KG_COLLECTION_NAME)
+    
+    client.create_collection(
+        collection_name=NON_WEIGHTED_KG_COLLECTION_NAME,
+        vectors_config=VectorParams(size=VECTOR_SIZE, distance=Distance.COSINE),
+    )
+    
+    print(
+        f"Collection '{NON_WEIGHTED_KG_COLLECTION_NAME}' criada com sucesso (Dimensão: {VECTOR_SIZE}, Métrica: Cosine)."
+    )
 
     print("Inserir nós não pesados no banco de dados")
 
@@ -128,10 +130,10 @@ def create_weighted_node_vector_store(nodes):
         payload = {}
         payload["metadata"] = dict(n)
         payload["page_content"] = (
+            f"Key: {n.get('key')} |"
             f"DOI: {n.get('doi')} |"
             f"Title: {n.get('paper')} |"
             f"Abstract: {n.get('abstract')} |"
-            f"Provider: {n.get('provider')} |"
             f"Type: {n.get('type')}"
         )
 
@@ -145,14 +147,13 @@ def create_weighted_node_vector_store(nodes):
 
     print("Nós pesados obtidos com sucesso")
 
-    if not client.collection_exists(WEIGHTED_KG_COLLECTION_NAME):
-        client.create_collection(
-            collection_name=WEIGHTED_KG_COLLECTION_NAME,
-            vectors_config=VectorParams(size=VECTOR_SIZE, distance=Distance.COSINE),
-        )
-        print(
-            f"Collection '{WEIGHTED_KG_COLLECTION_NAME}' criada com sucesso (Dimensão: {VECTOR_SIZE}, Métrica: Cosine)."
-        )
+    if client.collection_exists(WEIGHTED_KG_COLLECTION_NAME):
+        client.delete_collection(collection_name=WEIGHTED_KG_COLLECTION_NAME)
+
+    client.create_collection(
+        collection_name=WEIGHTED_KG_COLLECTION_NAME,
+        vectors_config=VectorParams(size=VECTOR_SIZE, distance=Distance.COSINE),
+    )
 
     print("Inserindo nós pesados na coleção de nós pesados...")
     client.upsert(
@@ -161,68 +162,38 @@ def create_weighted_node_vector_store(nodes):
     )
 
 
-def create_vector_retrievers_from_kg():
+def create_non_weighted_vector_retirever_from_kg():
     non_weighted_vector_store = QdrantVectorStore.from_existing_collection(
         collection_name=NON_WEIGHTED_KG_COLLECTION_NAME, embedding=embedding_model
-    )
-    weighted_vector_store = QdrantVectorStore.from_existing_collection(
-        collection_name=WEIGHTED_KG_COLLECTION_NAME, embedding=embedding_model
     )
 
     non_weighted_retriever = non_weighted_vector_store.as_retriever(
         search_kwargs={"k": 10}
     )
+
+    return non_weighted_retriever
+
+def create_weighted_vector_retirever_from_kg():
+    weighted_vector_store = QdrantVectorStore.from_existing_collection(
+            collection_name=WEIGHTED_KG_COLLECTION_NAME, embedding=embedding_model
+        )
     weighted_retriever = weighted_vector_store.as_retriever(search_kwargs={"k": 10})
 
-    return non_weighted_retriever, weighted_retriever
+    return weighted_retriever
 
+def build_kg_to_vector_collections():
+    nodes = generate_nodes()
+    create_non_weighted_node_vector_store(nodes)
+    create_weighted_node_vector_store(nodes)
 
-def assembly_rag_chain(retriever):
-    llm = ChatOpenAI(
-        model="deepseek-flash",
-        temperature=0,
-        max_tokens=None,
-        timeout=500,
-        api_key=DEEPSEEK_API_KEY,
-        max_retries=2,
-        base_url="https://api.deepseek.com",
-    )
-
-    template = """
-    You are an academic records expert. Use ONLY the data provided to answer.
-    If the answer isn't in the context, say "There's is no information about this in the provided data"
-
-    Context:
-    {context}
-
-    Question:
-    {question}
-
-    Answer:
-    """
-
-    prompt = ChatPromptTemplate.from_template(template)
-
-    rag_chain = (
-        {"context": retriever | format_docs, "question": RunnablePassthrough()}
-        | prompt
-        | llm
-        | StrOutputParser()
-    )
+def assembly_weighted_kg_to_vec_rag():
+    retriever = create_weighted_vector_retirever_from_kg()
+    rag_chain = assembly_rag_chain(retriever)
 
     return rag_chain
 
+def assembly_non_weighted_kg_to_vec_rag():
+    retriever = create_non_weighted_vector_retirever_from_kg()
+    rag_chain = assembly_rag_chain(retriever)
 
-def initialize_rory(rag_chain):
-
-    print("=" * 60)
-    print(" " * 5, "RORY: Research Orchestration and Review sYstem", " " * 5)
-    print("=" * 60)
-
-    while True:
-        query = input("\nYou: ")
-        if query.lower() in ["exit", "quit"]:
-            break
-
-        response = rag_chain.invoke(query)
-        print(f"\nRORY: {response}")
+    return rag_chain
