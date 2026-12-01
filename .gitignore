@@ -12,3 +12,5 @@ wheels/
 uv.lock
 data/
 ollama/
+graphify-out/
+.opencode/
