@@ -26,17 +26,11 @@ neo4j = Neo4jGraph(
 print("Montado o Neo4j")
 
 
-def format_docs(docs):
-    return "\n\n".join(doc.page_content for doc in docs)
-
-
 def obtain_papers() -> list[dict]:
-    file_path = "data/final/all-records.json"
+    file_path = "data/processing/final/all-records.json"
 
     with open(file_path) as f:
         data = json.load(f)
-
-    data = data[:10]
 
     return data
 
@@ -111,6 +105,7 @@ def create_topic_nodes(papers: pd.DataFrame, nodes: list[Node]) -> None:
 def create_paper_nodes(papers: pd.DataFrame, nodes: list[Node]) -> None:
 
     for _, row in papers.iterrows():
+        key = row["key"]
         doi = row["doi"]
         title = row["title"]
         abstract = str(row["abstract"]).strip() if pd.notna(row["abstract"]) else ""
@@ -120,16 +115,19 @@ def create_paper_nodes(papers: pd.DataFrame, nodes: list[Node]) -> None:
 
         title = title.replace(".", "")
         paper_properties = {
+            "key": key,
             "doi": doi,
-            "paper": title.lower(),
+            "title": title.lower(),
             "pub_date": pub_date,
             "abstract": abstract,
             "provider": provider,
             "type": paper_type,
         }
 
+        node_id = (doi or key)
+
         p_node = Node(
-            id=f"paper:{doi}",
+            id=f"paper:{node_id}",
             type="Paper",
             properties=paper_properties,
         )
@@ -182,9 +180,14 @@ def create_relationships(data: list[dict], nodes: list[Node]) -> list[Relationsh
 
     author_index, topic_index, keyword_index, paper_index = create_node_indexes(nodes)
 
+    print("Creating relationships between nodes...")
+    print("=" * 60)
+
     for _, row in papers.iterrows():
         doi = row["doi"]
-        p_node = paper_index.get(f"paper:{doi}")
+        key = row["key"]
+        node_id = (doi if doi is not None or doi != "" else key)
+        p_node = paper_index.get(f"paper:{node_id}")
 
         row_authors = row.get("authors", [])
         if isinstance(row_authors, list):
@@ -196,7 +199,6 @@ def create_relationships(data: list[dict], nodes: list[Node]) -> list[Relationsh
                         Relationship(source=p_node, type="HAS_AUTHOR", target=a_node)
                     )
 
-        # Relacionamentos com Tópicos
         row_topics = row.get("topics", [])
         if isinstance(row_topics, list):
             for t in row_topics:
@@ -207,7 +209,6 @@ def create_relationships(data: list[dict], nodes: list[Node]) -> list[Relationsh
                         Relationship(source=p_node, type="HAS_TOPIC", target=t_node)
                     )
 
-        # Relacionamentos com Keywords
         row_keywords = row.get("keywords", [])
         if isinstance(row_keywords, list):
             for k in row_keywords:
@@ -218,30 +219,20 @@ def create_relationships(data: list[dict], nodes: list[Node]) -> list[Relationsh
                         Relationship(source=p_node, type="HAS_KEYWORD", target=k_node)
                     )
 
-        co_author_nodes = [
-            r.target
-            for r in relationships
-            if r.type == "HAS_AUTHOR" and r.source.id == f"paper:{doi}"
-        ]
-
-        for author in co_author_nodes:
-            for co_author in co_author_nodes:
-                if author.id != co_author.id:
-                    r = Relationship(source=author, type="CO_AUTHOR", target=co_author)
-                    if r not in relationships:
-                        relationships.append(r)
-
     has_topic_rel = [r for r in relationships if r.type == "HAS_TOPIC"]
     has_keyword_rel = [r for r in relationships if r.type == "HAS_KEYWORD"]
     has_author_rel = [r for r in relationships if r.type == "HAS_AUTHOR"]
-    co_author_rel = [r for r in relationships if r.type == "CO_AUTHOR"]
 
-    print(f"Total de relacionamentos criados: {len(relationships)}")
+    total_rels = f"{len(relationships):,}".replace(",", ".")
+    total_author_rels = f"{len(has_author_rel):,}".replace(",", ".")
+    total_keyword_rels = f"{len(has_keyword_rel):,}".replace(",", ".")
+    total_topic_rels = f"{len(has_topic_rel):,}".replace(",", ".")
+
+    print(f"Created relationships total: {total_rels}")
     print("=" * 60)
-    print(f"- HAS_AUTHOR: {len(has_author_rel)}")
-    print(f"- HAS_TOPIC: {len(has_topic_rel)}")
-    print(f"- HAS_KEYWORD: {len(has_keyword_rel)}")
-    print(f"- CO_AUTHOR: {len(co_author_rel)}")
+    print(f"- HAS_AUTHOR: {total_author_rels}")
+    print(f"- HAS_TOPIC: {total_topic_rels}")
+    print(f"- HAS_KEYWORD: {total_keyword_rels}")
     print("=" * 60)
 
     return relationships
@@ -256,4 +247,4 @@ def create_graph() -> None:
     graph_document = GraphDocument(nodes=nodes, relationships=relationships)
 
     neo4j.query("MATCH (n) DETACH DELETE n")
-    neo4j.add_graph_documents(graph_documents=[graph_document], baseEntityLabel=True)
+    neo4j.add_graph_documents(graph_documents=[graph_document])
