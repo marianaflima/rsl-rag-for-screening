@@ -1,4 +1,3 @@
-import pandas as pd
 from sklearn.metrics import confusion_matrix, recall_score
 
 from src.config import load_config
