@@ -7,10 +7,11 @@ from dotenv import load_dotenv
 from itertools import chain
 from pathlib import Path
 from pyalex import Works, OpenAlexResponseList
-from models import AcademicRecord
+from src.models import AcademicRecord
+from src.utils import load_existent_list
 
-RAW_PATH = "data/raw/records-openalex.json"
-TRANSFORMATION_PATH = "data/transformation/records-openalex.json"
+RAW_PATH = "data/processing/raw/records-openalex.json"
+TRANSFORMATION_PATH = "data/processing/transformation/records-openalex.json"
 
 def setup_open_alex() -> None:
     load_dotenv()
@@ -34,14 +35,36 @@ def search_open_alex(search_string: str, first_publication_date: str, last_publi
     file_path = Path(RAW_PATH)
     file_path.parent.mkdir(parents=True, exist_ok=True)
 
+    existent_records = load_existent_list(file_path)
+    merged_records = existent_records + response
+        
     with open(file_path, "w", encoding="utf-8") as file:
-        json.dump(response, file, default=json_default, indent=4, ensure_ascii=False)
+        json.dump(merged_records, file, default=json_default, indent=4, ensure_ascii=False)
 
 
 def json_default(obj):
     if isinstance(obj, (date, datetime)):
         return obj.isoformat()
     return asdict(obj)
+
+
+def get_id(data) -> str | None:
+    raw_id = data.get("id")
+
+    paper_id = raw_id.split('org/')[1]
+    return paper_id
+
+def get_doi(data) -> str | None:
+    raw_doi = data.get("doi", None)
+    doi = ""
+
+    if raw_doi is not None and raw_doi.find("http"): 
+        doi_string = raw_doi.split('org/')
+        doi = doi_string[-1]
+    else:
+        doi = raw_doi
+
+    return doi
 
 
 def get_authors(data) -> str | None:
@@ -59,7 +82,7 @@ def get_abstract_text(data) -> str | None:
         l_inv = [(w, p) for w, pos in inv_index.items() for p in pos]
         return " ".join(map(lambda x: x[0], sorted(l_inv, key=lambda x: x[1])))
     else:
-        return "abstract index not available, try accessing the article if necessary"
+        return "abstract index not available"
 
 
 def get_main_source(data) -> str | None:
@@ -101,8 +124,9 @@ def format_output() -> None:
 
     for result in result_list:
         record = {
+            "key": get_id(result),
             "source": get_main_source(result),
-            "doi": result.get("doi", ""),
+            "doi": get_doi(result),
             "title": result.get("title", ""),
             "abstract": get_abstract_text(result),
             "keywords": get_keywords(result),
@@ -122,7 +146,10 @@ def format_output() -> None:
     with open(file_path, "w", encoding="utf-8") as file:
         json.dump(records, file, default=json_default, indent=4, ensure_ascii=False)
 
-def extract_from_openalex(query: str, first_pub_date: str, last_pub_date: str | None = None):
+def extract_from_openalex(queries: list[str], first_pub_date: str, last_pub_date: str | None = None):
     setup_open_alex()
-    extract_from_openalex(query, first_pub_date, last_pub_date or None)
+
+    for query in queries:
+        search_open_alex(query.strip(), first_pub_date, last_pub_date or None)
+        
     format_output()

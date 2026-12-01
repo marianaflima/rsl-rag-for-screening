@@ -1,15 +1,17 @@
 from dataclasses import asdict
 from datetime import date, datetime
-from models import AcademicRecord
+from src.models import AcademicRecord
 from pathlib import Path
 import html
 import json
 import re
 import requests
 
+from src.utils import load_existent_list
+
 BASE_URL = "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
-RAW_PATH = "data/raw/records-europepmc.json"
-TRANSFORMATION_PATH = "data/transformation/records-europepmc.json"
+RAW_PATH = "data/processing/raw/records-europepmc.json"
+TRANSFORMATION_PATH = "data/processing/transformation/records-europepmc.json"
 
 def search_europe_pmc(
     query: str,
@@ -21,7 +23,6 @@ def search_europe_pmc(
 
     url_query = (
         f"({query}) "
-        f"HAS_FREE_FULLTEXT:Y "
         f"FIRST_PDATE:[{first_publication_date} TO {last_publication_date or current_date}]"
     )
 
@@ -69,10 +70,12 @@ def search_europe_pmc(
 
     file_path = Path(RAW_PATH)
     file_path.parent.mkdir(parents=True, exist_ok=True)
+
+    existent_records = load_existent_list(file_path)
+    merged_records = existent_records + results
         
     with open(file_path, "w", encoding="utf-8") as file:
-        json.dump(results, file, default=json_default, indent=4, ensure_ascii=False)
-
+        json.dump(merged_records, file, default=json_default, indent=4, ensure_ascii=False)
 
 def get_record_source(data) -> str | None:
     if data.get("journalInfo", {}).get("journal", {}).get("title", "") is not None:
@@ -169,6 +172,7 @@ def format_output() -> None:
         abstract = result.get("abstractText")
         abstract = strip_html(abstract)
         record = {
+            "key": result.get("id"),
             "source": get_record_source(result),
             "doi": result.get("doi"),
             "title": result.get("title"),
@@ -190,8 +194,9 @@ def format_output() -> None:
     with open("data/transformation/records-europepmc.json", "w", encoding="utf-8") as file:
         json.dump(records, file, default=json_default, indent=4, ensure_ascii=False)
 
-def extract_from_europe_pmc(query: str, lower_limit_date: str, upper_limit_date: str | None = None):
-    search_europe_pmc(query, lower_limit_date, upper_limit_date or None)
+def extract_from_europe_pmc(queries: list[str], lower_limit_date: str, upper_limit_date: str | None = None):
+    for query in queries:
+        search_europe_pmc(query.strip(), lower_limit_date, upper_limit_date or None)
+    
     format_output()
-
 
