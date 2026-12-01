@@ -1,12 +1,12 @@
 from dataclasses import asdict
 from datetime import date, datetime
-from models import AcademicRecord
+from src.models import AcademicRecord
 from pathlib import Path
 import json
 
-OPENALEX_RECORDS = "data/transformation/records-openalex.json"
-EUROPEPMC_RECORDS = "data/transformation/records-europepmc.json"
-ALL_RECORDS = "data/final/all-records.json"
+OPENALEX_RECORDS = "data/processing/transformation/records-openalex.json"
+EUROPEPMC_RECORDS = "data/processing/transformation/records-europepmc.json"
+ALL_RECORDS = "data/processing/final/all-records.json"
 
 def json_default(obj):
     if isinstance(obj, (date, datetime)):
@@ -60,7 +60,7 @@ def apply_transformations():
     file_path = Path(ALL_RECORDS)
     file_path.parent.mkdir(parents=True, exist_ok=True)
 
-    with open("data/final/all-records.json", "w", encoding="utf-8") as file:
+    with open("data/processing/final/all-records.json", "w", encoding="utf-8") as file:
             json.dump(dedup_records, file, default=json_default, indent=4, ensure_ascii=False)
 
     print(f"\nArtigos convertidos e salvos em json")
