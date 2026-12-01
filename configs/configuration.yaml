@@ -1,0 +1,135 @@
+systematic_literature_reviews:
+  slr_1:
+    doi: "10.1016/j.hazadv.2026.101726"
+    title: "Metals and metalloids in Ethiopian water sources reported in published monitoring studies: a systematic review, meta-analysis and burden assessment"
+  slr_2: 
+    doi: "10.3390/vaccines14110979"
+    title: "Herpes Zoster Vaccination and Dementia Risk: A Systematic Review of Natural Experiments and Cohort Evidence"
+
+dates:
+  slr_1:
+    first_pub_date: "2000-01-01"
+    last_pub_date: "2026-09-20"
+  slr_2:
+    first_pub_date: "2015-01-01"
+    last_pub_date: "2026-10-29"
+
+queries:
+  slr_1:
+    openalex:
+      - 'heavy metals water Ethiopia'
+      - 'toxic metals water Ethiopia'
+      - 'trace metals groundwater Ethiopia'
+      - 'lead water Ethiopia'
+      - 'cadmium water Ethiopia'
+      - 'chromium water Ethiopia'
+      - 'arsenic groundwater Ethiopia'
+      - 'mercury water Ethiopia'
+      - 'nickel water Ethiopia'
+      - 'manganese groundwater Ethiopia'
+      - 'heavy metals river Ethiopia'
+      - 'heavy metals lake Ethiopia'
+      - 'heavy metals borehole Ethiopia'
+      - 'drinking water quality heavy metals Ethiopia'
+      - 'health risk assessment heavy metals water Ethiopia'
+      - 'physicochemical heavy metals well water Ethiopia'
+      - 'potentially toxic elements water Ethiopia'
+      - 'water pollution metals Addis Ababa'
+      - 'Akaki river heavy metals'
+      - 'Rift Valley Ethiopia groundwater arsenic fluoride metals'
+    europe_pmc:
+      - '(TITLE_ABS:"Ethiopia" OR TITLE_ABS:"Ethiopian") AND (TITLE_ABS:"heavy metal") AND (TITLE_ABS:"water" OR TITLE_ABS:"groundwater" OR TITLE_ABS:"borehole" OR TITLE_ABS:"well" OR TITLE_ABS:"spring" OR TITLE_ABS:"river" OR TITLE_ABS:"lake" OR TITLE_ABS:"aquifer" OR TITLE_ABS:"stream")'
+      - '(TITLE_ABS:"Ethiopia" OR TITLE_ABS:"Ethiopian") AND (TITLE_ABS:"heavy metals") AND (TITLE_ABS:"water" OR TITLE_ABS:"groundwater" OR TITLE_ABS:"borehole" OR TITLE_ABS:"well" OR TITLE_ABS:"spring" OR TITLE_ABS:"river" OR TITLE_ABS:"lake" OR TITLE_ABS:"aquifer" OR TITLE_ABS:"stream")'
+      - '(TITLE_ABS:"Ethiopia" OR TITLE_ABS:"Ethiopian") AND (TITLE_ABS:"trace metals") AND (TITLE_ABS:"water" OR TITLE_ABS:"groundwater" OR TITLE_ABS:"borehole" OR TITLE_ABS:"well" OR TITLE_ABS:"spring" OR TITLE_ABS:"river" OR TITLE_ABS:"lake" OR TITLE_ABS:"aquifer" OR TITLE_ABS:"stream")'
+      - '(TITLE_ABS:"Ethiopia" OR TITLE_ABS:"Ethiopian") AND (TITLE_ABS:"toxic metals") AND (TITLE_ABS:"water" OR TITLE_ABS:"groundwater" OR TITLE_ABS:"borehole" OR TITLE_ABS:"well" OR TITLE_ABS:"spring" OR TITLE_ABS:"river" OR TITLE_ABS:"lake" OR TITLE_ABS:"aquifer" OR TITLE_ABS:"stream")'
+      - '(TITLE_ABS:"Ethiopia" OR TITLE_ABS:"Ethiopian") AND (TITLE_ABS:"potentially toxic elements") AND (TITLE_ABS:"water" OR TITLE_ABS:"groundwater" OR TITLE_ABS:"borehole" OR TITLE_ABS:"well" OR TITLE_ABS:"spring" OR TITLE_ABS:"river" OR TITLE_ABS:"lake" OR TITLE_ABS:"aquifer" OR TITLE_ABS:"stream")'
+      - '(TITLE_ABS:"Ethiopia" OR TITLE_ABS:"Ethiopian") AND (TITLE_ABS:lead) AND (TITLE_ABS:"water" OR TITLE_ABS:"groundwater" OR TITLE_ABS:"borehole" OR TITLE_ABS:"well" OR TITLE_ABS:"spring" OR TITLE_ABS:"river" OR TITLE_ABS:"lake" OR TITLE_ABS:"aquifer" OR TITLE_ABS:"stream")'
+      - '(TITLE_ABS:"Ethiopia" OR TITLE_ABS:"Ethiopian") AND (TITLE_ABS:cadmium) AND (TITLE_ABS:"water" OR TITLE_ABS:"groundwater" OR TITLE_ABS:"borehole" OR TITLE_ABS:"well" OR TITLE_ABS:"spring" OR TITLE_ABS:"river" OR TITLE_ABS:"lake" OR TITLE_ABS:"aquifer" OR TITLE_ABS:"stream")'
+      - '(TITLE_ABS:"Ethiopia" OR TITLE_ABS:"Ethiopian") AND (TITLE_ABS:chromium) AND (TITLE_ABS:"water" OR TITLE_ABS:"groundwater" OR TITLE_ABS:"borehole" OR TITLE_ABS:"well" OR TITLE_ABS:"spring" OR TITLE_ABS:"river" OR TITLE_ABS:"lake" OR TITLE_ABS:"aquifer" OR TITLE_ABS:"stream")'
+      - '(TITLE_ABS:"Ethiopia" OR TITLE_ABS:"Ethiopian") AND (TITLE_ABS:arsenic) AND (TITLE_ABS:"water" OR TITLE_ABS:"groundwater" OR TITLE_ABS:"borehole" OR TITLE_ABS:"well" OR TITLE_ABS:"spring" OR TITLE_ABS:"river" OR TITLE_ABS:"lake" OR TITLE_ABS:"aquifer" OR TITLE_ABS:"stream")'
+      - '(TITLE_ABS:"Ethiopia" OR TITLE_ABS:"Ethiopian") AND (TITLE_ABS:mercury) AND (TITLE_ABS:"water" OR TITLE_ABS:"groundwater" OR TITLE_ABS:"borehole" OR TITLE_ABS:"well" OR TITLE_ABS:"spring" OR TITLE_ABS:"river" OR TITLE_ABS:"lake" OR TITLE_ABS:"aquifer" OR TITLE_ABS:"stream")'
+      - '(TITLE_ABS:"Ethiopia" OR TITLE_ABS:"Ethiopian") AND (TITLE_ABS:nickel) AND (TITLE_ABS:"water" OR TITLE_ABS:"groundwater" OR TITLE_ABS:"borehole" OR TITLE_ABS:"well" OR TITLE_ABS:"spring" OR TITLE_ABS:"river" OR TITLE_ABS:"lake" OR TITLE_ABS:"aquifer" OR TITLE_ABS:"stream")'
+      - '(TITLE_ABS:"Ethiopia" OR TITLE_ABS:"Ethiopian") AND (TITLE_ABS:copper) AND (TITLE_ABS:"water" OR TITLE_ABS:"groundwater" OR TITLE_ABS:"borehole" OR TITLE_ABS:"well" OR TITLE_ABS:"spring" OR TITLE_ABS:"river" OR TITLE_ABS:"lake" OR TITLE_ABS:"aquifer" OR TITLE_ABS:"stream")'
+      - '(TITLE_ABS:"Ethiopia" OR TITLE_ABS:"Ethiopian") AND (TITLE_ABS:zinc) AND (TITLE_ABS:"water" OR TITLE_ABS:"groundwater" OR TITLE_ABS:"borehole" OR TITLE_ABS:"well" OR TITLE_ABS:"spring" OR TITLE_ABS:"river" OR TITLE_ABS:"lake" OR TITLE_ABS:"aquifer" OR TITLE_ABS:"stream")'
+      - '(TITLE_ABS:"Ethiopia" OR TITLE_ABS:"Ethiopian") AND (TITLE_ABS:manganese) AND (TITLE_ABS:"water" OR TITLE_ABS:"groundwater" OR TITLE_ABS:"borehole" OR TITLE_ABS:"well" OR TITLE_ABS:"spring" OR TITLE_ABS:"river" OR TITLE_ABS:"lake" OR TITLE_ABS:"aquifer" OR TITLE_ABS:"stream")'
+      - '(TITLE_ABS:"Ethiopia" OR TITLE_ABS:"Ethiopian") AND (TITLE_ABS:iron) AND (TITLE_ABS:"water" OR TITLE_ABS:"groundwater" OR TITLE_ABS:"borehole" OR TITLE_ABS:"well" OR TITLE_ABS:"spring" OR TITLE_ABS:"river" OR TITLE_ABS:"lake" OR TITLE_ABS:"aquifer" OR TITLE_ABS:"stream")'
+      - '(TITLE_ABS:"Ethiopia" OR TITLE_ABS:"Ethiopian") AND (TITLE_ABS:cobalt) AND (TITLE_ABS:"water" OR TITLE_ABS:"groundwater" OR TITLE_ABS:"borehole" OR TITLE_ABS:"well" OR TITLE_ABS:"spring" OR TITLE_ABS:"river" OR TITLE_ABS:"lake" OR TITLE_ABS:"aquifer" OR TITLE_ABS:"stream")'
+      - '(TITLE_ABS:"Ethiopia" OR TITLE_ABS:"Ethiopian") AND (TITLE_ABS:selenium) AND (TITLE_ABS:"water" OR TITLE_ABS:"groundwater" OR TITLE_ABS:"borehole" OR TITLE_ABS:"well" OR TITLE_ABS:"spring" OR TITLE_ABS:"river" OR TITLE_ABS:"lake" OR TITLE_ABS:"aquifer" OR TITLE_ABS:"stream")'
+      - '(TITLE_ABS:"Ethiopia" OR TITLE_ABS:"Ethiopian") AND (TITLE_ABS:uranium) AND (TITLE_ABS:"water" OR TITLE_ABS:"groundwater" OR TITLE_ABS:"borehole" OR TITLE_ABS:"well" OR TITLE_ABS:"spring" OR TITLE_ABS:"river" OR TITLE_ABS:"lake" OR TITLE_ABS:"aquifer" OR TITLE_ABS:"stream")'
+      - '(TITLE_ABS:"Ethiopia" OR TITLE_ABS:"Ethiopian") AND (TITLE_ABS:antimony) AND (TITLE_ABS:"water" OR TITLE_ABS:"groundwater" OR TITLE_ABS:"borehole" OR TITLE_ABS:"well" OR TITLE_ABS:"spring" OR TITLE_ABS:"river" OR TITLE_ABS:"lake" OR TITLE_ABS:"aquifer" OR TITLE_ABS:"stream")'
+      - '(TITLE_ABS:"Ethiopia" OR TITLE_ABS:"Ethiopian") AND (TITLE_ABS:barium) AND (TITLE_ABS:"water" OR TITLE_ABS:"groundwater" OR TITLE_ABS:"borehole" OR TITLE_ABS:"well" OR TITLE_ABS:"spring" OR TITLE_ABS:"river" OR TITLE_ABS:"lake" OR TITLE_ABS:"aquifer" OR TITLE_ABS:"stream")'
+      - '(TITLE_ABS:"Ethiopia" OR TITLE_ABS:"Ethiopian") AND (TITLE_ABS:aluminium) AND (TITLE_ABS:"water" OR TITLE_ABS:"groundwater" OR TITLE_ABS:"borehole" OR TITLE_ABS:"well" OR TITLE_ABS:"spring" OR TITLE_ABS:"river" OR TITLE_ABS:"lake" OR TITLE_ABS:"aquifer" OR TITLE_ABS:"stream")'
+  slr_2:
+    openalex:
+      - '("herpes zoster" OR shingles OR "zoster vaccine" OR "varicella-zoster" OR "varicella zoster") AND (dementia OR "cognitive impairment" OR alzheimer* OR neurocognitive)'
+    europe_pmc:
+      - '(TITLE_ABS: “herpes zoster” OR TITLE_ABS:shingles OR TITLE_ABS:“zoster vaccine” OR TITLE_ABS:“varicella-zoster” OR TITLE_ABS:“varicella zoster”) AND (TITLE_ABS:dementia OR TITLE_ABS:“cognitive impairment” OR TITLE_ABS:alzheimer* OR TITLE_ABS:neurocognitive) AND (FIRST_PDATE:[1 January 2015 TO 29 October 2026]) AND (LANG:“eng”)'
+
+models:
+  embedding:
+    name: "nomic-embed-text:v1.5"
+    base_url: "http://localhost:7869"
+    dimensions: 768
+  llm:
+    provider: "deepseek"
+    model: "deepseek-flash"
+    temperature: 0
+    timeout: 500
+    max_retries: 2
+    base_url: "https://api.deepseek.com"
+
+qdrant_vector_store_collections:
+  vector_rag: "classic-rag-rsl"
+  kg_non_weighted: "kg-vector-rag-rsl"
+  kg_weighted: "weighted-kg-vector-rag-rsl"
+
+weights_for_weighted_kg:
+  key: 0.1
+  doi: 0.1
+  paper: 0.2
+  abstract: 0.3
+  provider: 0.1
+  type: 0.1
+
+evaluation:
+  baseline:
+    slr_1: "data/baseline/slr_1_screening_log_baseline.csv"
+    slr_2: "data/baseline/slr_2_baseline.csv"
+  frameworks:
+    - "LLM4SCREENLIT"
+  metrics: 
+    - "confusion_matrix"
+    - "lost_evidence"
+    - "recall"
+    - "mcc"
+    - "wmcc"
+    - "inconclusive_or_nulls"
+  output_dir: "data/evaluation/output.csv"
+
+# ver como isso aqui vai se encaixar de verdade
+screening:
+  criteria:
+    slr_1: |
+      Eligible studies have to be primary research reports of original measured concentrations of at least one of Pb, Cd, Cr, As, Hg, Ni, Cu, Zn, Mn, Fe, Co, Se, Al, Ba, Sb or U in a water sample collected in Ethiopia from a natural or supply source: river, stream, lake, reservoir, pond, spring, borehole, hand-dug well, aquifer, irrigation channel, or piped supply sampled at an identified source. Studies are excluded if they were conducted outside Ethiopia; if the matrix was soil, sediment, biota, food, wastewater effluent or a human biological specimen; if no metal or metalloid was measured; if they were reviews, modelling studies without primary measurement, commentaries or conference abstracts without data; or if concentrations were reported only as figures with no extractable numerical value. No language or date restriction was applied.
+    slr_2: |
+      Studies are included if they met all of the following PICOS criteria (Population, Intervention, Comparison, Outcomes, and Study design). (P) Participants were adults, with emphasis on individuals aged ≥50 years. (I) The intervention or exposure of interest was HZ vaccination, including the live-attenuated zoster vaccine (ZVL/Zostavax) and the recombinant zoster vaccine (RZV/Shingrix). (C) Comparators were unvaccinated individuals, recipients of other vaccines such as influenza or tetanus, diphtheria, and acellular pertussis vaccine (Tdap), or comparisons across vaccine types. (O) Outcomes were incident dementia, Alzheimer’s disease, mild cognitive impairment, or another objectively measured cognitive outcome. Self-reported subjective cognitive decline without objective testing was not an eligible outcome, with one deliberate exception described below. Dementia-related mortality was treated as a competing event and not as an incidence outcome: it is reported descriptively where a study that qualified on another outcome also reported it, and it formed no basis for including or excluding any study.
+      Exclusion criteria are applied. (1) Preprints and non-peer-reviewed sources were excluded. (2) News items, editorials, commentaries, letters, and patient summaries were excluded. (3) Primary studies without a dementia or cognitive outcome were excluded. (4) Pure mechanistic or basic-science studies without a clinical vaccine–dementia exposure–outcome association were excluded, unless cited solely for contextual interpretation.
+  prompt_template: |
+    You are an expert in systematic literature reviews.
+
+    TASK: Decide whether the following academic records should be INCLUDED, EXCLUDED
+    or UNCERTAIN based on title and abstract only, using the eligibility criteria sent by user.
+
+    ELIGIBILITY CRITERIA:
+    {criteria}
+
+    STUDIES:
+    {context}
+
+    INSTRUCTIONS:
+    - Classify with exactly one word: INCLUDED, EXCLUDED or UNCERTAIN.
+    - Justify your decision
+    - Return key, title, classification and justification
+
+    DECISION:
+  limit_records: null
